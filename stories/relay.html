@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Achado do Dia BR · envio de artes</title></head>
+<body style="font:16px sans-serif;padding:20px">Enviando as artes do dia...
+<script>
+(async () => {
+  const RAW = 'https://raw.githubusercontent.com/achadododiabr/achadododiabr.github.io/main/';
+  const d = await (await fetch(RAW + 'stories/hoje.json?t=' + Date.now())).json();
+  const itens = [];
+  for (const x of (d.lista || [])) {
+    const url = String(x.arte).replace('https://achadododiabr.github.io/', RAW);
+    const blob = await (await fetch(url + '?t=' + Date.now())).blob();
+    itens.push({ nome: x.nome, link: x.link, preco: x.preco, blob });
+  }
+  if (window.opener) window.opener.postMessage({ tipo: 'artes-achado', quando: d.quando, itens }, '*');
+  document.body.textContent = 'Pronto: ' + itens.length + ' artes enviadas.';
+})().catch(e => {
+  document.body.textContent = 'Erro: ' + e.message;
+  if (window.opener) window.opener.postMessage({ tipo: 'artes-achado', erro: e.message }, '*');
+});
+</script>
+</body></html>
